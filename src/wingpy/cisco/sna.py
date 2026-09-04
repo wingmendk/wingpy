@@ -5,6 +5,7 @@
 # See the LICENSE, NOTICE, and AUTHORS files for more information.
 
 import os
+import re
 from ssl import SSLContext
 from time import sleep
 from typing import Any, Callable
@@ -12,7 +13,7 @@ from urllib.parse import urlencode
 
 from packaging.version import Version
 
-from wingpy.base import RestApiBaseClass
+from wingpy.base import HttpResponsePattern, RestApiBaseClass
 from wingpy.exceptions import (
     AuthenticationFailure,
     InvalidJobError,
@@ -77,18 +78,30 @@ class CiscoSNA(RestApiBaseClass):
     ```
     """
 
-    RETRY_RESPONSES = []
+    RETRY_RESPONSES = [
+        HttpResponsePattern(
+            status_codes=[500],
+            methods=["POST"],
+            content_patterns=[
+                re.compile(
+                    r'\{\s*"errors"\s*:\s*\[\s*\{\s*"code"\s*:\s*5020,\s*"message"\s*:\s*"Internal Server Error."\s*\},\s*"Error creating flow search."\s*\]\s*\}'
+                )
+            ],
+        ),
+    ]
     """
     No explicit retry reponses are defined for Cisco Secure Network Analytics.
     """
 
-    MAX_CONNECTIONS = 10
+    MAX_CONNECTIONS = 5
     """
     The maximum number of concurrent connections opened to the Cisco Secure Network Analytics API.
 
+    A maximum of 4 reports can be processed on SNA simultaneously. 
+
     1 connection will be used for general synchronous requests.
 
-    9 connections will be used for parallel asynchronous requests.
+    4 connections will be used for parallel asynchronous requests.
     """
 
     def __init__(

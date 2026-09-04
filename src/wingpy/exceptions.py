@@ -236,7 +236,8 @@ class InvalidJobError(WingpyException):
         msg = self.message
 
         if self.response:
-            msg += f"\nRequest path: {self.response.url.path}"
+            msg += f"\nRequest path: {self.response.request.url.path}"
+            msg += f"\nRequest content: {self.response.request.content}"
             msg += f"\nResponse status code: {self.response.status_code}"
             msg += f"\nResponse content: {self.response.text}"
             msg += f"\nResponse headers: {self.response.headers}"

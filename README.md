@@ -47,7 +47,7 @@ poetry add wingpy
   from wingpy import CiscoAPIC
   ```
 
-- Cisco Catalyst Center
+- Cisco Catalyst Center (DNA Center)
   
   ```python
   from wingpy import CiscoCatalystCenter
@@ -87,6 +87,18 @@ poetry add wingpy
   
   ```python
   from wingpy import CiscoNexusDashboard
+  ```
+
+- Cisco Secure Network Analytics (Stealthwatch)
+  
+  ```python
+  from wingpy import CiscoSNA
+  ```
+
+- Cisco Splunk Enterprise
+  
+  ```python
+  from wingpy import SplunkEnterprise
   ```
 
 ## Configuration

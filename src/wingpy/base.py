@@ -985,17 +985,12 @@ class RestApiBaseClass(ApiClient, metaclass=RequireClassVarsMeta):
                 self.authenticate()
             else:
                 # Refresh before the token expires after a percentage of the lifetime
-                logger.trace(f"{self.auth_lifetime=}")
                 if self.auth_lifetime <= 0:
                     return
 
                 now = arrow.utcnow()
 
                 # If the token is expired, restart authentication flow. Allow margin for transaction time
-                logger.trace(f"{self.auth_timestamp=}")
-                logger.trace(
-                    f"{self.auth_timestamp.shift(seconds=self.auth_lifetime - self.timeout)=}"
-                )
                 expires_at = self.auth_timestamp.shift(
                     seconds=self.auth_lifetime - self.timeout
                 )
