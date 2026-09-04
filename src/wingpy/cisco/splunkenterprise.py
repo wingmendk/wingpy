@@ -160,6 +160,18 @@ class SplunkEnterprise(RestApiBaseClass):
         None
         """
 
+        self.request(
+            "GET",
+            "/services/authentication/users",
+            is_auth_endpoint=True,
+            data=None,
+            params=None,
+            path_params=None,
+            headers=None,
+            timeout=None,
+            auth=self.auth,
+        )
+
         pass
 
     def _refresh_auth(self) -> None:

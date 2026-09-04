@@ -10,6 +10,7 @@ from wingpy.base import RestApiBaseClass
 from wingpy.cisco import (
     CiscoAPIC,
     CiscoCatalystCenter,
+    CiscoCyberVision,
     CiscoFMC,
     CiscoHyperfabric,
     CiscoISE,
@@ -30,6 +31,7 @@ __version__ = metadata.version("wingpy")
 __all__ = [
     "CiscoAPIC",
     "CiscoCatalystCenter",
+    "CiscoCyberVision",
     "CiscoFMC",
     "CiscoISE",
     "CiscoHyperfabric",

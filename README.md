@@ -53,6 +53,12 @@ poetry add wingpy
   from wingpy import CiscoCatalystCenter
   ```
 
+- Cisco Cyber Vision
+  
+  ```python
+  from wingpy import CiscoCyberVision
+  ```
+
 - Cisco FMC (Secure Firewall Management Center)
   
   ```python
