@@ -22,7 +22,7 @@ from wingpy.cisco import (
     SplunkEnterprise,
 )
 from wingpy.generic import GenericRESTAPI
-from wingpy.logging import log_to_file, set_logging_level
+from wingpy.logging import log_to_file, log_to_splunk_file, set_logging_level
 from wingpy.nsot import Nautobot, NetBox
 from wingpy.response import ResponseMapping, ResponseSequence, XMLResponseMapping
 
@@ -42,6 +42,7 @@ __all__ = [
     "CiscoVmanage",
     "SplunkEnterprise",
     "log_to_file",
+    "log_to_splunk_file",
     "GenericRESTAPI",
     "Nautobot",
     "NetBox",
