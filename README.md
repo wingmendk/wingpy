@@ -1,145 +1,75 @@
-# Wingpy: Cisco APIs for Humans
+# wingpy: REST API clients for network automation
 
-__wingpy__ is an elegant and simple Cisco API library for Python, built for network engineers by [Wingmen Solutions](https://www.wingmen.dk/).
+wingpy provides dedicated Python clients for network and infrastructure APIs, with a consistent interface for common tasks like authentication, retries, pagination, and concurrent requests.
 
-All Cisco APIs differ in how they handle authentication, session management, rate limiting, path construction, pagination and concurrency. With __wingpy__ you don't need to worry about all of the complexities associated with this.
-
-Although many Cisco platforms have dedicated SDKs, each of them is designed and maintained individually and have notable differences. With __wingpy__, just start coding and interact directly with API endpoints! This makes it much easier to work with new Cisco platform APIs and automate across domains.
-
-Plenty of examples and explanations are available in the [User Guide](https://wingpy.automation.wingmen.dk/user-guide)
-
-## Features
-
-- Session maintenance
-- Rate limit handling
-- Authentication
-- Path building
-- Concurrency
-- Fully typed
-- Pagination
-- Headers
-
-## Installation
-
-### Install via uv
-
-```bash
-uv add wingpy
-```
-
-### Install via pip
+## Install
 
 ```bash
 pip install wingpy
 ```
 
-### Install via poetry
+Or with [uv](https://docs.astral.sh/uv/):
 
 ```bash
-poetry add wingpy
+uv add wingpy
 ```
 
-## Supported APIs
+## Quickstart
 
-- Cisco APIC (Application Centric Infrastructure / ACI)
-  
-  ```python
-  from wingpy import CiscoAPIC
-  ```
-
-- Cisco Catalyst Center (DNA Center)
-  
-  ```python
-  from wingpy import CiscoCatalystCenter
-  ```
-
-- Cisco Cyber Vision
-  
-  ```python
-  from wingpy import CiscoCyberVision
-  ```
-
-- Cisco FMC (Secure Firewall Management Center)
-  
-  ```python
-  from wingpy import CiscoFMC
-  ```
-
-- Cisco Hyperfabric
-  
-  ```python
-  from wingpy import CiscoHyperfabric
-  ```
-
-- Cisco ISE (Identity Service Engine)
-  
-  ```python
-  from wingpy import CiscoISE
-  ```
-
-- Cisco Meraki Dashboard
-  
-  ```python
-  from wingpy import CiscoMerakiDashboard
-  ```
-
-- Cisco Nexus Dashboard
-  
-  ```python
-  from wingpy import CiscoNexusDashboard
-  ```
-
-- Cisco Secure Network Analytics (Stealthwatch)
-  
-  ```python
-  from wingpy import CiscoSNA
-  ```
-
-- Cisco Splunk Enterprise
-  
-  ```python
-  from wingpy import SplunkEnterprise
-  ```
-
-## Configuration
-
-The recommended way to specify API authentication parameters is through environment variables:
-
-- `WINGPY_*_BASE_URL`
-- `WINGPY_*_USERNAME`
-- `WINGPY_*_PASSWORD`
-- `WINGPY_*_TOKEN`
-
-See more in the [User Guide](https://wingpy.automation.wingmen.dk/user-guide)
-
-## Usage
-
-Import the class matching the API you want to use. See full list in the [User Guide, API section](https://wingpy.automation.wingmen.dk/api/)
-
-### Connect to an API
-
-Parameters can be specified as environment variables or with static values. It is your responsibility to keep your secrets safe!
+Set the FMC connection details using environment variables. See the [official configuration guide](https://wingpy.automation.wingmen.dk/faq/#environment-variables).
 
 ```python
-from wingpy import CiscoFMC
-fmc = CiscoFMC(base_url="https://1.2.3.4", username="admin", password="passw0rd")
+import wingpy
+
+with wingpy.CiscoFMC() as fmc:
+    devices = fmc.get_all(
+        "/api/fmc_config/v1/domain/{domainUUID}/devices/devicerecords"
+    )
+    for device in devices:
+        print(device["name"])
 ```
 
-### Retrieve all items from a paginated API endpoint
+The client reads `WINGPY_FMC_BASE_URL`, `WINGPY_FMC_USERNAME`, and `WINGPY_FMC_PASSWORD` when they are not passed as arguments. `get_all()` retrieves paginated results for supported endpoints. See the [FMC user guide](https://wingpy.automation.wingmen.dk/user-guide/fmc/) for more examples.
 
-Pages are retrieved in parallel for maximum performance.
+## Supported clients
 
-```python
-networks = fmc.get_all("/api/fmc_config/v1/domain/{domainUUID}/object/hosts")
-# Domain UUID is automatically substituted.
-# Authentication is done automatically when needed.
-# Paginated results are automatically fetched and combined.
-for network in networks:
-    print(network["name"])
-```
+wingpy provides dedicated clients for:
 
-## Getting help
+### Cisco
 
-Check the [FAQ](https://wingpy.automation.wingmen.dk/faq/) or search the [documentation](https://wingpy.automation.wingmen.dk)
+- [APIC](https://wingpy.automation.wingmen.dk/user-guide/apic/)
+- [Catalyst Center](https://wingpy.automation.wingmen.dk/user-guide/catalyst-center/)
+- [Cisco Modeling Labs](https://wingpy.automation.wingmen.dk/user-guide/cml/)
+- [Cyber Vision](https://wingpy.automation.wingmen.dk/user-guide/cyber-vision/)
+- [FMC](https://wingpy.automation.wingmen.dk/user-guide/fmc/)
+- [Hyperfabric](https://wingpy.automation.wingmen.dk/user-guide/hyperfabric/)
+- [ISE](https://wingpy.automation.wingmen.dk/user-guide/ise/)
+- [Meraki Dashboard](https://wingpy.automation.wingmen.dk/user-guide/meraki-dashboard/)
+- [Nexus Dashboard](https://wingpy.automation.wingmen.dk/user-guide/nexus-dashboard/)
+- [Secure Network Analytics](https://wingpy.automation.wingmen.dk/user-guide/secure-network-analytics/)
+- [SD-WAN vManage](https://wingpy.automation.wingmen.dk/user-guide/vmanage/)
 
-To report bugs or request features, please open a GitHub issue.
+### Other platforms
+
+- [Nautobot](https://wingpy.automation.wingmen.dk/user-guide/nautobot/)
+- [NetBox](https://wingpy.automation.wingmen.dk/user-guide/netbox/)
+- [Splunk Enterprise](https://wingpy.automation.wingmen.dk/user-guide/splunk/)
+
+Each client has its own supported methods and authentication behavior. See the [User Guide](https://wingpy.automation.wingmen.dk/user-guide/) for platform-specific setup and examples.
+
+## Documentation
+
+- [User Guide](https://wingpy.automation.wingmen.dk/user-guide/): setup and platform examples
+- [API Reference](https://wingpy.automation.wingmen.dk/api/): classes, methods, and parameters
+- [FAQ](https://wingpy.automation.wingmen.dk/faq/): authentication, sessions, pagination, and more
+- [Changelog](https://wingpy.automation.wingmen.dk/changelog/): release notes
+
+Wingpy is developed by [Wingmen Solutions](https://www.wingmen.dk/). To report a bug or request a feature, [open an issue](https://github.com/wingmendk/wingpy/issues).
+
+## Project details
+
+- **Python:** `>=3.11, <3.16`
+- **License:** [GNU General Public License v3 or later](./LICENSE)
+
+The [NOTICE](./NOTICE) includes additional license information, including distribution and attribution requirements. Review it before distributing software that uses wingpy. For commercial licensing, contact [wingpy@wingmen.dk](mailto:wingpy@wingmen.dk).
+

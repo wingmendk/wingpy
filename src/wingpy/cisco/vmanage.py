@@ -256,8 +256,14 @@ class CiscoVmanage(RestApiBaseClass):
             timeout=None,
         )
 
-        # XSRF tokens for vManage are always 100 hex digits
-        if re.match(r"[0-9A-Z]{100}", response.text):
+        # XSRF tokens for vManage are supposed to always be 100 hex digits ...
+        documented_token_format = re.compile(r"[0-9A-Z]{100}")
+        # ... but sometimes they are in UUID4 format
+        uuid4_token_format = re.compile(r"^[a-f\d]{8}(?:\-[a-f\d]{4}){3}\-[a-f\d]{12}$")
+
+        if documented_token_format.match(response.text) or uuid4_token_format.match(
+            response.text
+        ):
             self.xsrftoken = response.text
             self.headers["X-XSRF-TOKEN"] = self.xsrftoken
         else:

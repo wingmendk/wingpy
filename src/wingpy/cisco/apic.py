@@ -79,7 +79,10 @@ class CiscoAPIC(RestApiBaseClass):
             content_patterns=[
                 re.compile(
                     r"<!DOCTYPE html>\n<html>\n<head>\n<title>Error</title>\n<style>\n    body {\n        width: 35em;\n        margin: 0 auto;\n        font-family: Tahoma, Verdana, Arial, sans-serif;\n    }\n</style>\n</head>\n<body>\n<h1>An error occurred\.</h1>\n<p>Sorry, the page you are looking for is currently unavailable\.<br/>\nPlease try again later\.</p>\n<p>If you are the system administrator of this resource then you should check\nthe error log for details\.</p>\n<p><em>Faithfully yours, nginx\.</em></p>\n</body>\n</html>\n"
-                )
+                ),
+                re.compile(
+                    r"<html>\r\n<head><title>503 Service Temporarily Unavailable</title></head>\r\n<body>\r\n<center><h1>503 Service Temporarily Unavailable</h1></center>\r\n<hr><center>Cisco APIC</center>\r\n</body>\r\n</html>\r\n"
+                ),
             ],
         ),
     ]
