@@ -9,7 +9,7 @@ SKILL_FILE_NAME = "SKILL.md"
 DOCUMENT = r"""
 ---
 name: wingpy-coding-skill
-description: 'Use when writing, testing, documenting, reviewing, or generating code that imports wingpy, selects a wingpy client, or automates APIC, Catalyst Center, vManage, FMC, Hyperfabric, ISE, Meraki Dashboard, Modeling Labs, Nautobot, NetBox, Nexus Dashboard, or Splunk Enterprise.'
+description: 'Use when writing, testing, documenting, reviewing, or generating code that imports wingpy, selects a wingpy client, or automates APIC, Catalyst Center, Cyber Vision, vManage, FMC, Hyperfabric, ISE, Meraki Dashboard, Modeling Labs, Nautobot, NetBox, Nexus Dashboard, Secure Network Analytics, or Splunk Enterprise.'
 ---
 ## Purpose
 
@@ -21,7 +21,8 @@ It is a routing and decision layer, not a replacement for the wingpy documentati
 Activate this skill when any of the following are true:
 
 - the codebase imports `wingpy` or any of its clients
-- the task mentions a wingpy client or supported platform
+- the task mentions a wingpy client 
+- the task mentions any of the supported platforms
 - the task involves REST API automation with wingpy
 - the task asks for examples, tests, wrappers, integrations, or docs related to wingpy
 - the task requires choosing the correct wingpy client for a specific platform
@@ -31,11 +32,11 @@ Activate this skill when any of the following are true:
 1. Identify the target platform and match it to a documented wingpy client.
 2. Read the platform-specific User Guide first for task patterns and examples.
 3. Read the matching API Reference page to verify constructor parameters, supported methods, and return behavior.
-4. Use the client reference below to check for authentication mode, supported environment variables, and the best official API documentation source.
+4. Use the client reference below for authentication and environment variables. Consult vendor docs when endpoint semantics are unclear or version-specific.
 5. Use the FAQ only for shared behavior such as context managers, exceptions, environment variables, and concurrency patterns.
 6. Read the general User Guide for configuration details such as logging, error handling, or concurrency.
 7. Verify toolchain dependencies, like package manager, virtual environment, and environment variables, before running tests and run required commands in the detected project environment.
-8. Write Pythonic solutions using documented wingpy patterns. Use the guardrails and coding patterns below to avoid common mistakes and anti-patterns.
+8. Apply the example and rules below.
 
 ## Client Reference
 
@@ -56,6 +57,15 @@ Activate this skill when any of the following are true:
 - User Guide: [Cisco Catalyst Center User Guide](https://wingpy.automation.wingmen.dk/user-guide/catalyst-center/)
 - API Reference: [Cisco Catalyst Center API Reference](https://wingpy.automation.wingmen.dk/api/catalyst-center/)
 - Official REST docs: [Cisco Developer Catalyst Center Search](https://developer.cisco.com/docs/search/?q=Catalyst%20Center)
+
+### Cisco Cyber Vision
+
+- Client: `wingpy.CiscoCyberVision`
+- Auth: external token sent in the `x-token-id` header; no dedicated token refresh is available
+- Environment variables: `WINGPY_CYBERVISION_BASE_URL`, `WINGPY_CYBERVISION_TOKEN`
+- User Guide: [Cisco Cyber Vision User Guide](https://wingpy.automation.wingmen.dk/user-guide/cyber-vision/)
+- API Reference: [Cisco Cyber Vision API Reference](https://wingpy.automation.wingmen.dk/api/cyber-vision/)
+- Official REST docs: [Cisco Developer Cyber Vision Search](https://developer.cisco.com/docs/search/?q=Cyber%20Vision)
 
 ### Cisco Catalyst SD-WAN vManage
 
@@ -140,6 +150,15 @@ Activate this skill when any of the following are true:
 - API Reference: [Cisco Nexus Dashboard API Reference](https://wingpy.automation.wingmen.dk/api/nexus-dashboard/)
 - Official REST docs: [Cisco Developer Nexus Dashboard Search](https://developer.cisco.com/docs/search/?q=Nexus+Dashboard)
 
+### Cisco Secure Network Analytics
+
+- Client: `wingpy.CiscoSNA`
+- Auth: session using username and password
+- Environment variables: `WINGPY_SNA_BASE_URL`, `WINGPY_SNA_USERNAME`, `WINGPY_SNA_PASSWORD`, `WINGPY_SNA_TENANT_NAME`
+- User Guide: [Cisco Secure Network Analytics User Guide](https://wingpy.automation.wingmen.dk/user-guide/secure-network-analytics/)
+- API Reference: [Cisco Secure Network Analytics API Reference](https://wingpy.automation.wingmen.dk/api/secure-network-analytics/)
+- Official REST docs: [Cisco Secure Network Analytics REST API Reference](https://developer.cisco.com/docs/stealthwatch/enterprise/)
+
 ### Splunk Enterprise
 
 - Client: `wingpy.SplunkEnterprise`
@@ -153,13 +172,22 @@ Activate this skill when any of the following are true:
 
 - Use the documented wingpy client directly unless an added layer owns clear domain behavior.
 - Prefer documented endpoint paths, request shapes, and workflow patterns.
-- Prefer environment variables over hardcoded credentials when the client supports them.
-- Import `wingpy` at module scope in normal application code.
+- Import `wingpy` at module scope and access clients through `wingpy.ClientName`.
 - Build write payloads from documented writable fields. Do not round-trip GET responses into POST or PUT bodies unless the docs explicitly require the same shape.
 - Reuse one client context per platform per phase for batch workflows unless the docs show a different requirement.
 - If the task is a sync or reconciliation tool, default to the least destructive action when source data is missing or ambiguous.
-- Use only the client section that matches the target platform.
-- For vendor-specific path or payload semantics, use the platform's official REST documentation in addition to the wingpy docs.
+
+## Simple Example
+
+Set `WINGPY_APIC_BASE_URL`, `WINGPY_APIC_USERNAME`, and `WINGPY_APIC_PASSWORD` in the environment, then use the client:
+
+```python
+import wingpy
+
+with wingpy.CiscoAPIC() as apic:
+    tenants = apic.get_all("/api/class/fvTenant.json")
+    print(tenants)
+```
 
 ## Abstraction Test
 
@@ -200,7 +228,7 @@ If you cannot name the behavior the abstraction owns, do not create it.
 ## Documentation Routing
 
 - General getting started and shared patterns: [User Guide](https://wingpy.automation.wingmen.dk/user-guide/)
-- Documentation maps: [llms.txt](https://wingpy.automation.wingmen.dk/llms.txt), [llms-full.txt](https://wingpy.automation.wingmen.dk/llms-full.txt)
+- Documentation maps: [llms.txt](https://wingpy.automation.wingmen.dk/llms.txt)
 - FAQ overview: [FAQ](https://wingpy.automation.wingmen.dk/faq/)
 - Environment variables: [FAQ: Environment Variables](https://wingpy.automation.wingmen.dk/faq/#environment-variables)
 - Session behavior: [FAQ: Session Maintenance](https://wingpy.automation.wingmen.dk/faq/#session-maintenance)
@@ -212,22 +240,23 @@ If you cannot name the behavior the abstraction owns, do not create it.
 
 ## Guardrails
 
-- Do not invent unsupported wingpy clients.
-- Do not invent methods that are not present in the docs or reference.
+- Do not invent unsupported clients or methods that are not present in the docs or reference.
 - Do not bypass wingpy with raw HTTP code unless the task explicitly requires it.
 - Do not add custom token refresh logic without evidence that it is needed for that client.
 - Do not present guessed behavior as documented fact.
-- Never hardcode passwords, secrets or tokens. Use the client environment variables or getpass() when possible.
+- Use client-supported environment variables for credentials; never hardcode passwords, secrets, or tokens. Use `getpass()` for interactive one-off input when appropriate.
 - Do not expose internal defaults such as timeout, retry counts or page sizes unless the task explicitly requires them.
 
 ## Practical Defaults
 
 - Prefer the documented authentication approach for the chosen client.
+- Prefer public methods, functions and attributes over private or internal ones.
+- Use wingpy's logging facilities for consistent log output.
+- Nudge, but don't force the user towards specific implementation choices.
 - Prefer `path_params` when the endpoint contains documented placeholders.
-- Use `get_all()` only when the docs show it as the right collection pattern.
+- Use `get_all()` for retrieving complete collections from the API.
 - For exception handling, prefer wingpy's documented exception model over broad exception swallowing.
 - For parallel API calls, prefer documented `.tasks.schedule()` and `.tasks.run()` patterns when they fit the use case.
-- Avoid embedding secrets in reusable examples; use placeholders instead.
 """
 
 
